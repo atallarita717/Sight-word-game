@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sight Word Pop! (Student)</title>
+  <style>
+    :root{
+      --bg1:#0b0f2a;
+      --bg2:#1a0b3a;
+      --card:rgba(255,255,255,.10);
+      --border:rgba(255,255,255,.18);
+      --text:#ffffff;
+      --muted:rgba(255,255,255,.82);
+
+      --pink:#ff4fd8;
+      --blue:#4fd8ff;
+      --lime:#7dff4f;
+      --yellow:#ffe44f;
+      --orange:#ff8a4f;
+      --purple:#a84fff;
+
+      --good:#2dff88;
+      --bad:#ff4f6d;
+    }
+
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(900px 520px at 10% 20%, rgba(255,79,216,.35), transparent 60%),
+        radial-gradient(900px 520px at 80% 25%, rgba(79,216,255,.30), transparent 60%),
+        radial-gradient(900px 520px at 40% 85%, rgba(125,255,79,.22), transparent 60%),
+        linear-gradient(160deg, var(--bg2), var(--bg1));
+      min-height:100vh;
+    }
+
+    .wrap{max-width:1100px;margin:0 auto;padding:18px}
+
+    header{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+
+    .title{
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    }
+
+    h1{margin:0;font-size:22px;letter-spacing:.2px}
+    .badge{
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.22);
+      padding:6px 10px;border-radius:999px;
+      color:var(--muted);font-size:13px
+    }
+
+    .row{display:grid;grid-template-columns:1.3fr .7fr;gap:14px}
+    @media (max-width:900px){.row{grid-template-columns:1fr}}
+
+    .panel{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:0 16px 40px rgba(0,0,0,.35);
+      padding:14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .bigWord{
+      display:flex;align-items:center;justify-content:center;
+      min-height:130px;border-radius:18px;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255,255,255,.22), transparent 55%),
+        linear-gradient(135deg, rgba(255,79,216,.35), rgba(79,216,255,.25), rgba(125,255,79,.18));
+      border:1px solid rgba(255,255,255,.26);
+      font-size:64px;font-weight:900;
+      letter-spacing:.6px;
+      text-shadow:0 10px 22px rgba(0,0,0,.45);
+      user-select:none;
+    }
+
+    .sub{
+      margin-top:10px;
+      display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+      color:var(--muted);font-size:14px;
+    }
+
+    .pill{
+      display:inline-flex;gap:8px;align-items:center;
+      padding:6px 10px;border-radius:999px;
+      background:rgba(0,0,0,.14);
+      border:1px solid rgba(255,255,255,.18);
+    }
+
+    .controls{display:flex;gap:10px;flex-wrap:wrap}
+    button{
+      border:1px solid rgba(255,255,255,.22);
+      color:var(--text);
+      padding:10px 12px;border-radius:14px;
+      cursor:pointer;
+      font-weight:800;
+      letter-spacing:.2px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255,255,255,.26), transparent 55%),
+        linear-gradient(135deg, rgba(255,79,216,.55), rgba(79,216,255,.45));
+      box-shadow:0 10px 22px rgba(0,0,0,.25);
+    }
+    button:hover{filter:brightness(1.08)}
+    button:active{transform:translateY(1px)}
+    button.secondary{
+      background:rgba(0,0,0,.16);
+    }
+
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+    .stat{
+      background:rgba(0,0,0,.14);
+      border:1px solid rgba(255,255,255,.16);
+      border-radius:16px;padding:10px
+    }
+    .stat .k{color:var(--muted);font-size:12px}
+    .stat .v{font-size:24px;font-weight:900;margin-top:2px}
+
+    .gameArea{
+      position:relative;
+      min-height:520px;
+      border-radius:18px;
+      overflow:hidden;
+      background:
+        radial-gradient(900px 520px at 20% 30%, rgba(255,228,79,.20), transparent 60%),
+        radial-gradient(900px 520px at 80% 70%, rgba(168,79,255,.22), transparent 60%),
+        rgba(0,0,0,.14);
+      border:1px solid rgba(255,255,255,.18);
+    }
+
+    .bubble{
+      position:absolute;
+      width:140px;height:140px;border-radius:999px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:28px;font-weight:900;
+      user-select:none;
+      border:1px solid rgba(255,255,255,.28);
+      box-shadow:0 14px 26px rgba(0,0,0,.28);
+      text-shadow:0 8px 16px rgba(0,0,0,.25);
+      transition:transform .12s ease, opacity .2s ease, filter .12s ease;
+      touch-action:manipulation;
+    }
+    .bubble:hover{transform:scale(1.05)}
+    .bubble.pop{opacity:0;transform:scale(.7);filter:blur(1px)}
+
+    .floatText{
+      position:absolute;
+      font-weight:1000;
+      text-shadow:0 10px 18px rgba(0,0,0,.35);
+      animation: floatUp .9s ease forwards;
+      pointer-events:none;
+    }
+    @keyframes floatUp{
+      from{transform:translateY(0);opacity:0}
+      15%{opacity:1}
+      to{transform:translateY(-36px);opacity:0}
+    }
+
+    /* Leaderboard */
+    .lbTitle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .lbTitle h2{margin:0;font-size:16px}
+    .table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0 8px;
+      margin-top:10px;
+    }
+    .table th{
+      text-align:left;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+      padding:0 8px;
+    }
+    .rowItem{
+      background:rgba(0,0,0,.14);
+      border:1px solid rgba(255,255,255,.16);
+      border-radius:14px;
+    }
+    .table td{
+      padding:10px 8px;
+      font-weight:800;
+    }
+    .rank{
+      width:42px;text-align:center;
+      color:rgba(255,255,255,.95);
+    }
+    .name{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .score{width:70px;text-align:right}
+    .tiny{font-size:12px;color:var(--muted);line-height:1.3;margin-top:8px}
+
+    /* Modal */
+    .modalWrap{
+      position:fixed;inset:0;
+      display:none;
+      align-items:center;justify-content:center;
+      background:rgba(0,0,0,.55);
+      padding:18px;
+      z-index:10;
+    }
+    .modal{
+      width:min(520px, 100%);
+      background:rgba(20, 18, 45, .92);
+      border:1px solid rgba(255,255,255,.22);
+      border-radius:18px;
+      padding:16px;
+      box-shadow:0 22px 70px rgba(0,0,0,.55);
+      backdrop-filter: blur(10px);
+    }
+    .modal h3{margin:0 0 8px;font-size:18px}
+    .modal p{margin:0 0 12px;color:var(--muted);font-weight:650}
+    .modal .line{display:flex;gap:10px;flex-wrap:wrap}
+    input[type="text"]{
+      flex:1;
+      min-width:200px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.22);
+      background:rgba(0,0,0,.22);
+      color:var(--text);
+      font-size:16px;
+      font-weight:800;
+      outline:none;
+    }
+    .modal .actions{margin-top:12px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Sight Word Pop!</h1>
+        <span class="badge">Tap the matching word</span>
+      </div>
+      <div class="controls">
+        <button id="startBtn">Start</button>
+        <button id="pauseBtn" class="secondary">Pause</button>
+        <button id="resetBtn" class="secondary">Reset</button>
+      </div>
+    </header>
+
+    <div class="row">
+      <div class="panel">
+        <div class="bigWord" id="targetWord">Ready?</div>
+        <div class="sub">
+          <span class="pill">Round: <b id="round">0</b></span>
+          <span class="pill">Streak: <b id="streak">0</b></span>
+          <span class="pill">Misses: <b id="misses">0</b></span>
+          <span class="pill">Level: <b id="level">1</b></span>
+          <span class="pill"><label><input type="checkbox" id="ttsToggle" checked> Read target aloud</label></span>
+          <span class="pill">
+            Speed
+            <input type="range" id="speed" min="1" max="5" value="3" />
+            <span id="speedLabel" style="font-size:12px;color:var(--muted);font-weight:800">Medium</span>
+          </span>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">Score</div><div class="v" id="score">0</div></div>
+          <div class="stat"><div class="k">Time</div><div class="v" id="time">60</div></div>
+          <div class="stat"><div class="k">Best Streak</div><div class="v" id="best">0</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="lbTitle">
+          <h2>Leaderboard</h2>
+          <button id="clearLB" class="secondary" title="Clears scores on THIS device">Clear</button>
+        </div>
+
+        <table class="table" aria-label="leaderboard">
+          <thead>
+            <tr>
+              <th class="rank">#</th>
+              <th>Name</th>
+              <th class="score">Score</th>
+            </tr>
+          </thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+
+        <div class="tiny">
+          Leaderboard saves on <b>this Chromebook/browser</b>. If kids switch devices, scores won’t carry over.
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px;">
+      <div class="gameArea" id="gameArea" aria-label="game area"></div>
+    </div>
+  </div>
+
+  <!-- Name Entry Modal -->
+  <div class="modalWrap" id="modalWrap" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">New High Score!</h3>
+      <p id="modalDesc">Type your name to add it to the leaderboard.</p>
+      <div class="line">
+        <input id="playerName" type="text" maxlength="18" placeholder="Your name" autocomplete="off" />
+      </div>
+      <div class="actions">
+        <button id="skipBtn" class="secondary">Skip</button>
+        <button id="saveBtn">Save Score</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const rand = (min, max) => Math.random() * (max - min) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // --------- Your word list (student-facing: hidden) ----------
+  const WORDS = [
+    "can","on","am","and","did","it","had","him","said","in","has","at","call","look","was","what",
+    "got","big","all","if","to","get","ask","of","as","he","his","just","down","its","red","help",
+    "six","then","this","that","jump","for","out","little","went","will","when","are","girl","her",
+    "with","any","from","like","water","but","do","long","my","no","where","they","she","yes","were",
+    "ride","walk","we","well","make","them","you","go","after","over","or","two","be","green","take",
+    "every","come","going","me","too","here","pretty","some","could","day","way","sleep","don’t","came",
+    "right","their","away","how","know","want","one","now","saw","old","would","blue","very","good","brown",
+    "about","around","by","into","boy","before","yellow","your","five","four","put"
+  ].map(w => w.trim()).filter(Boolean);
+
+  // If curly apostrophe causes issues on some devices, swap it automatically:
+  const words = WORDS.map(w => w.includes("don’t") ? "don't" : w);
+
+  // --------- Speech ----------
+  let ttsEnabled = true;
+  function speak(text){
+    if (!ttsEnabled) return;
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.92;
+    u.pitch = 1.05;
+    u.volume = 1.0;
+    window.speechSynthesis.speak(u);
+  }
+
+  // --------- Leaderboard (localStorage) ----------
+  const LB_KEY = "sight_word_pop_leaderboard_v1";
+
+  function loadLB(){
+    try{
+      const raw = localStorage.getItem(LB_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch{ return []; }
+  }
+
+  function saveLB(arr){
+    localStorage.setItem(LB_KEY, JSON.stringify(arr.slice(0, 10)));
+  }
+
+  function renderLB(){
+    const body = $("lbBody");
+    const lb = loadLB().sort((a,b)=>b.score-a.score).slice(0,10);
+    body.innerHTML = "";
+    for (let i=0;i<10;i++){
+      const item = lb[i];
+      const tr = document.createElement("tr");
+      tr.className = "rowItem";
+      tr.innerHTML = `
+        <td class="rank">${i+1}</td>
+        <td class="name">${item ? escapeHtml(item.name) : "—"}</td>
+        <td class="score">${item ? item.score : "—"}</td>
+      `;
+      body.appendChild(tr);
+    }
+  }
+
+  function qualifies(score){
+    const lb = loadLB().sort((a,b)=>b.score-a.score);
+    if (lb.length < 10) return score > 0;
+    return score > lb[lb.length-1].score;
+  }
+
+  function addScore(name, score){
+    const clean = (name || "").trim().slice(0,18) || "Player";
+    const lb = loadLB();
+    lb.push({ name: clean, score: score, at: Date.now() });
+    lb.sort((a,b)=>b.score-a.score);
+    saveLB(lb.slice(0,10));
+    renderLB();
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[c]));
+  }
+
+  // --------- Speed profiles ----------
+  const speedProfiles = {
+    1: { label:"Very Slow", spawnMs: 1300, travelMs: 7200, bubbles: 6 },
+    2: { label:"Slow",      spawnMs: 1100, travelMs: 6500, bubbles: 7 },
+    3: { label:"Medium",    spawnMs: 950,  travelMs: 5800, bubbles: 8 },
+    4: { label:"Fast",      spawnMs: 820,  travelMs: 5200, bubbles: 9 },
+    5: { label:"Very Fast", spawnMs: 700,  travelMs: 4700, bubbles: 10 }
+  };
+  function currentProfile(){
+    const v = Number($("speed").value);
+    return speedProfiles[v] || speedProfiles[3];
+  }
+  function updateSpeedLabel(){ $("speedLabel").textContent = currentProfile().label; }
+
+  // --------- Bubbles: bright color variety ----------
+  const bubbleGradients = [
+    ["rgba(255,79,216,.85)","rgba(255,228,79,.55)"],
+    ["rgba(79,216,255,.85)","rgba(168,79,255,.55)"],
+    ["rgba(125,255,79,.80)","rgba(79,216,255,.55)"],
+    ["rgba(255,138,79,.85)","rgba(255,79,109,.55)"],
+    ["rgba(168,79,255,.85)","rgba(255,79,216,.55)"],
+    ["rgba(255,228,79,.88)","rgba(79,216,255,.55)"],
+  ];
+
+  function styleBubble(el){
+    const [a,b] = pick(bubbleGradients);
+    el.style.background = `
+      radial-gradient(circle at 30% 25%, rgba(255,255,255,.38), transparent 45%),
+      linear-gradient(145deg, ${a}, ${b})
+    `;
+  }
+
+  // --------- Game State ----------
+  const gameArea = $("gameArea");
+  let running = false;
+  let paused = false;
+
+  let score = 0;
+  let timeLeft = 60;
+  let round = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  let misses = 0;
+  let level = 1;
+  let target = "";
+
+  let gameTimer = null;
+  let spawnTimer = null;
+
+  function setHUD(){
+    $("score").textContent = score;
+    $("time").textContent = timeLeft;
+    $("round").textContent = round;
+    $("streak").textContent = streak;
+    $("best").textContent = bestStreak;
+    $("misses").textContent = misses;
+    $("level").textContent = level;
+  }
+
+  function clearBubbles(){
+    [...gameArea.querySelectorAll(".bubble, .floatText")].forEach(n => n.remove());
+  }
+
+  function floatText(x, y, text, good=true){
+    const el = document.createElement("div");
+    el.className = "floatText";
+    el.textContent = text;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.fontSize = "22px";
+    el.style.color = good ? "var(--good)" : "var(--bad)";
+    gameArea.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+  }
+
+  function setTargetWord(){
+    target = pick(words);
+    $("targetWord").textContent = target;
+    speak(target);
+  }
+
+  function nextLevelIfNeeded(){
+    level = clamp(1 + Math.floor(round / 6), 1, 10);
+  }
+
+  function rewardForLevel(){
+    return 12 + (level - 1) * 3;
+  }
+
+  function bubbleWordSet(){
+    const p = currentProfile();
+    const count = p.bubbles;
+
+    const chosen = new Set([target]);
+    while (chosen.size < count) chosen.add(pick(words));
+
+    const arr = [...chosen];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function spawnBubble(word){
+    const b = document.createElement("div");
+    b.className = "bubble";
+    b.textContent = word;
+    styleBubble(b);
+
+    const area = gameArea.getBoundingClientRect();
+    const size = 140;
+    const x = rand(10, Math.max(10, area.width - size - 10));
+    const startY = area.height + rand(10, 140);
+    const endY = -size - rand(10, 90);
+
+    b.style.left = `${x}px`;
+    b.style.top = `${startY}px`;
+
+    b.addEventListener("pointerdown", (e) => {
+      if (!running || paused) return;
+      e.preventDefault();
+
+      const rect = gameArea.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      if (word === target){
+        round++;
+        streak++;
+        bestStreak = Math.max(bestStreak, streak);
+        nextLevelIfNeeded();
+
+        const reward = rewardForLevel();
+        score += reward;
+
+        b.classList.add("pop");
+        floatText(px, py, `+${reward}`, true);
+
+        setTargetWord();
+        setHUD();
+        setTimeout(() => b.remove(), 180);
+      } else {
+        misses++;
+        streak = 0;
+        score = Math.max(0, score - 3);
+        b.style.filter = "brightness(1.15)";
+        floatText(px, py, "Oops!", false);
+        setHUD();
+      }
+    }, { passive:false });
+
+    gameArea.appendChild(b);
+
+    const p = currentProfile();
+    const travelBase = p.travelMs * (1 - (level-1)*0.03);
+    const duration = clamp(travelBase, 2600, p.travelMs);
+
+    const start = performance.now();
+    function step(t){
+      if (!b.isConnected) return;
+      if (!running) { b.remove(); return; }
+
+      if (paused){
+        requestAnimationFrame(step);
+        return;
+      }
+
+      const prog = clamp((t - start) / duration, 0, 1);
+      const y = startY + (endY - startY) * prog;
+      b.style.top = `${y}px`;
+
+      if (prog >= 1){
+        if (word === target){
+          misses++;
+          streak = 0;
+          setHUD();
+        }
+        b.remove();
+        return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function spawnWave(){
+    if (!running || paused) return;
+    const set = bubbleWordSet();
+    const howMany = 2 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < howMany; i++){
+      spawnBubble(set[i % set.length]);
+    }
+  }
+
+  function startGame(){
+    clearBubbles();
+    score = 0;
+    timeLeft = 60;
+    round = 0;
+    streak = 0;
+    bestStreak = 0;
+    misses = 0;
+    level = 1;
+
+    running = true;
+    paused = false;
+
+    setTargetWord();
+    setHUD();
+
+    if (gameTimer) clearInterval(gameTimer);
+    if (spawnTimer) clearInterval(spawnTimer);
+
+    gameTimer = setInterval(() => {
+      if (!running || paused) return;
+      timeLeft--;
+      setHUD();
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+
+    spawnTimer = setInterval(() => spawnWave(), currentProfile().spawnMs);
+
+    // update spawn interval if speed changes
+    $("speed").addEventListener("input", () => {
+      updateSpeedLabel();
+      if (!running) return;
+      clearInterval(spawnTimer);
+      spawnTimer = setInterval(() => spawnWave(), currentProfile().spawnMs);
+    }, { once:false });
+  }
+
+  function pauseToggle(){
+    if (!running) return;
+    paused = !paused;
+    $("pauseBtn").textContent = paused ? "Resume" : "Pause";
+    if (!paused && ttsEnabled) speak(target);
+  }
+
+  function reset(){
+    running = false;
+    paused = false;
+    if (gameTimer) clearInterval(gameTimer);
+    if (spawnTimer) clearInterval(spawnTimer);
+    clearBubbles();
+
+    score = 0;
+    timeLeft = 60;
+    round = 0;
+    streak = 0;
+    bestStreak = 0;
+    misses = 0;
+    level = 1;
+    target = "";
+
+    $("targetWord").textContent = "Ready?";
+    $("pauseBtn").textContent = "Pause";
+    setHUD();
+  }
+
+  // --------- End game + leaderboard prompt ----------
+  const modalWrap = $("modalWrap");
+  const playerName = $("playerName");
+
+  function openModal(){
+    modalWrap.style.display = "flex";
+    playerName.value = "";
+    setTimeout(() => playerName.focus(), 30);
+  }
+  function closeModal(){
+    modalWrap.style.display = "none";
+  }
+
+  function endGame(){
+    running = false;
+    paused = false;
+    if (gameTimer) clearInterval(gameTimer);
+    if (spawnTimer) clearInterval(spawnTimer);
+
+    $("targetWord").textContent = "Nice job!";
+    speak("Nice job!");
+    setHUD();
+
+    [...gameArea.querySelectorAll(".bubble")].forEach(b => b.classList.add("pop"));
+    setTimeout(clearBubbles, 260);
+
+    // If score qualifies, ask for name
+    if (qualifies(score)){
+      $("modalTitle").textContent = "New High Score!";
+      $("modalDesc").textContent = `You scored ${score} points. Type your name to add it to the leaderboard.`;
+      openModal();
+    } else {
+      // small encouragement
+      $("modalTitle").textContent = "Game Over!";
+    }
+  }
+
+  $("saveBtn").addEventListener("click", () => {
+    addScore(playerName.value, score);
+    closeModal();
+  });
+
+  $("skipBtn").addEventListener("click", () => {
+    closeModal();
+  });
+
+  playerName.addEventListener("keydown", (e) => {
+    if (e.key === "Enter"){
+      addScore(playerName.value, score);
+      closeModal();
+    }
+    if (e.key === "Escape"){
+      closeModal();
+    }
+  });
+
+  // --------- Wiring ----------
+  $("startBtn").addEventListener("click", startGame);
+  $("pauseBtn").addEventListener("click", pauseToggle);
+  $("resetBtn").addEventListener("click", reset);
+
+  $("ttsToggle").addEventListener("change", (e) => {
+    ttsEnabled = e.target.checked;
+    if (!ttsEnabled && ('speechSynthesis' in window)) window.speechSynthesis.cancel();
+    if (running && ttsEnabled) speak(target);
+  });
+
+  $("clearLB").addEventListener("click", () => {
+    if (confirm("Clear the leaderboard on this device?")){
+      localStorage.removeItem(LB_KEY);
+      renderLB();
+    }
+  });
+
+  $("speed").addEventListener("input", updateSpeedLabel);
+
+  // init
+  updateSpeedLabel();
+  setHUD();
+  renderLB();
+})();
+</script>
+</body>
+</html>
